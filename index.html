@@ -4,44 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Разбор.by — Автозапчасти и Сервисы</title>
-  <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #121212);
-      --sec-bg: var(--tg-theme-secondary-bg-color, #1e1e1e);
-      --text: var(--tg-theme-text-color, #ffffff);
-      --hint: var(--tg-theme-hint-color, #999999);
+      --bg: #121212;
+      --sec-bg: #1e1e1e;
+      --text: #ffffff;
+      --hint: #999999;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 30px; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; }
     .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); border-radius: 16px; padding: 18px; margin-bottom: 16px; color: #fff; }
     .header h1 { font-size: 20px; margin-bottom: 6px; }
     .header p { font-size: 13px; opacity: 0.85; }
     .search-box { display: flex; gap: 8px; margin-top: 12px; }
-    .search-box input { flex: 1; padding: 10px 12px; border-radius: 10px; border: none; outline: none; font-size: 14px; color: #000; }
-    .search-box button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 0 14px; cursor: pointer; }
-    .section-title { font-size: 13px; font-weight: 700; margin: 16px 0 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.5px; }
+    .search-box input { flex: 1; padding: 12px; border-radius: 10px; border: none; outline: none; font-size: 15px; color: #000; background: #fff; }
+    .search-box button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 0 16px; font-size: 15px; cursor: pointer; }
+    .section-title { font-size: 13px; font-weight: 700; margin: 18px 0 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.5px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    
-    /* Стили для ссылок-карточек */
-    a.card {
-      text-decoration: none;
-      color: inherit;
+    .card {
       background: var(--sec-bg);
       border-radius: 14px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-    a.card:active { transform: scale(0.97); opacity: 0.8; }
-    a.card .icon { font-size: 26px; margin-bottom: 8px; }
-    a.card .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-    a.card .sub { font-size: 12px; color: var(--hint); }
-    a.full { grid-column: span 2; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
-    a.full .sub { color: rgba(255,255,255,0.85); }
+    .card:active { transform: scale(0.96); background: #2a2a2a; }
+    .card .icon { font-size: 26px; margin-bottom: 8px; }
+    .card .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+    .card .sub { font-size: 12px; color: var(--hint); }
+    .full { grid-column: span 2; background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .full .sub { color: rgba(255,255,255,0.85); }
+    .status-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: #38bdf8; font-size: 11px; text-align: center; padding: 4px; opacity: 0.8; }
   </style>
 </head>
 <body>
@@ -51,101 +49,147 @@
     <p>Подбор запчастей по VIN, авторынок, СТО и ИИ-автоэксперт</p>
     <div class="search-box">
       <input type="text" id="partInput" placeholder="Какую деталь ищете? (напр. фара Passat B6)" />
-      <button type="button" onclick="searchNow()">Найти</button>
+      <button type="button" id="searchBtn">Найти</button>
     </div>
   </div>
 
   <div class="section-title">Нейросеть и Подбор</div>
   <div class="grid">
-    <a class="card full" href="tg://resolve?domain=Razbor_by_bot&start=ai_start" onclick="closeApp()">
+    <div class="card full" data-cmd="ai_start">
       <div class="icon">🤖</div>
       <div class="title">ИИ-Автоэксперт (ChatGPT + Фото)</div>
       <div class="sub">Расшифровка ошибок по фото приборки, подбор деталей и консультации 24/7</div>
-    </a>
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=vip_search" onclick="closeApp()">
+    </div>
+    <div class="card" data-cmd="vip_search">
       <div class="icon">🔥</div>
       <div class="title">VIP-подбор</div>
       <div class="sub">Срочный поиск по разборкам (50 ⭐️)</div>
-    </a>
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=cars_list" onclick="closeApp()">
+    </div>
+    <div class="card" data-cmd="cars_list">
       <div class="icon">🚘</div>
       <div class="title">Авторынок</div>
       <div class="sub">Купить или выставить авто</div>
-    </a>
+    </div>
   </div>
 
   <div class="section-title">Автоуслуги и Сервис</div>
   <div class="grid">
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=lead_sto" onclick="closeApp()">
+    <div class="card" data-cmd="lead_sto">
       <div class="icon">🔧</div>
       <div class="title">Запись на СТО</div>
       <div class="sub">Ремонт и диагностика</div>
-    </a>
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=lead_buyout" onclick="closeApp()">
+    </div>
+    <div class="card" data-cmd="lead_buyout">
       <div class="icon">💰</div>
       <div class="title">Выкуп авто</div>
       <div class="sub">Срочная оценка и выкуп</div>
-    </a>
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=lead_tow" onclick="closeApp()">
+    </div>
+    <div class="card" data-cmd="lead_tow">
       <div class="icon">🚛</div>
       <div class="title">Эвакуатор</div>
       <div class="sub">Подача 24/7</div>
-    </a>
-    <a class="card" href="tg://resolve?domain=Razbor_by_bot&start=post_ad" onclick="closeApp()">
+    </div>
+    <div class="card" data-cmd="post_ad">
       <div class="icon">📢</div>
       <div class="title">Дать рекламу</div>
       <div class="sub">Рассылка по базе (100 ⭐️)</div>
-    </a>
+    </div>
   </div>
 
   <div class="section-title">Автотовары и Путешествия</div>
   <div class="grid">
-    <a class="card" href="https://21vek.by" target="_blank">
+    <div class="card" data-site="www.21vek.by">
       <div class="icon">🛞</div>
       <div class="title">Шины, масла, АКБ</div>
       <div class="sub">Каталог 21vek.by</div>
-    </a>
-    <a class="card" href="https://wildberries.by" target="_blank">
+    </div>
+    <div class="card" data-site="www.wildberries.by">
       <div class="icon">🟣</div>
       <div class="title">Автотовары WB</div>
       <div class="sub">Аксессуары и химия</div>
-    </a>
-    <a class="card" href="https://tpk.lv" target="_blank">
+    </div>
+    <div class="card" data-site="tpk.lv">
       <div class="icon">✈️</div>
       <div class="title">Авиабилеты</div>
       <div class="sub">Поиск дешёвых рейсов</div>
-    </a>
-    <a class="card" href="https://tpk.lv" target="_blank">
+    </div>
+    <div class="card" data-site="tpk.lv">
       <div class="icon">📶</div>
       <div class="title">eSIM интернет</div>
       <div class="sub">Связь за границей</div>
-    </a>
+    </div>
   </div>
 
+  <div class="status-bar" id="statusBar">Версия 5.0 • Готово к работе</div>
+
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    var BOT = 'Razbor_by_bot';
+
+    // Подключаем скрипт Telegram без обрезки строк
+    var tgScript = document.createElement('script');
+    tgScript.src = 'https:' + 'telegram.org' + 'telegram-web-app.js';
+    tgScript.onload = function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        document.getElementById('statusBar').innerText = 'Версия 5.0 • Telegram API подключен';
+      }
+    };
+    document.head.appendChild(tgScript);
+
+    function goToBot(param) {
+      document.getElementById('statusBar').innerText = 'Переход: ' + param + '...';
+      var tgUrl = 'tg://resolve?domain=' + BOT + '&start=' + param;
+      var webUrl = 'https:' + 't.me' + BOT + '?start=' + param;
+
+      // 1. Пробуем системный вызов Telegram для iOS/Android
+      window.location.href = tgUrl;
+
+      // 2. Дублируем через официальный метод WebApp
+      setTimeout(function() {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(webUrl);
+        }
+      }, 150);
     }
 
-    function closeApp() {
-      if (tg) {
-        setTimeout(function() { tg.close(); }, 150);
+    function goToSite(domain) {
+      document.getElementById('statusBar').innerText = 'Открываю ' + domain + '...';
+      var fullUrl = 'https:' + '//' + domain;
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+        window.Telegram.WebApp.openLink(fullUrl);
+      } else {
+        window.open(fullUrl, '_blank');
       }
     }
 
-    function searchNow() {
-      const val = document.getElementById('partInput').value.trim();
+    // Вешаем клики на кнопки бота
+    var cmdCards = document.querySelectorAll('[data-cmd]');
+    for (var i = 0; i < cmdCards.length; i++) {
+      cmdCards[i].onclick = function() {
+        goToBot(this.getAttribute('data-cmd'));
+      };
+    }
+
+    // Вешаем клики на внешние сайты
+    var siteCards = document.querySelectorAll('[data-site]');
+    for (var j = 0; j < siteCards.length; j++) {
+      siteCards[j].onclick = function() {
+        goToSite(this.getAttribute('data-site'));
+      };
+    }
+
+    // Поиск детали
+    document.getElementById('searchBtn').onclick = function() {
+      var val = document.getElementById('partInput').value.trim();
       if (!val) {
-        alert('Введите название детали');
+        alert('Напишите название детали в поле поиска');
         return;
       }
-      const safe = btoa(unescape(encodeURIComponent(val)))
+      var encoded = btoa(unescape(encodeURIComponent(val)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      window.location.href = 'tg://resolve?domain=Razbor_by_bot&start=search_' + safe;
-      closeApp();
-    }
+      goToBot('search_' + encoded);
+    };
   </script>
 </body>
 </html>
