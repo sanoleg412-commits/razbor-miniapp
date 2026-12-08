@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Разбор.by — Автозапчасти и Сервисы</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #121212);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #1e1e1e);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #999999);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 30px; }
+    .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); border-radius: 16px; padding: 18px; margin-bottom: 16px; color: #fff; }
+    .header h1 { font-size: 20px; margin-bottom: 6px; }
+    .header p { font-size: 13px; opacity: 0.85; }
+    .search-box { display: flex; gap: 8px; margin-top: 12px; }
+    .search-box input { flex: 1; padding: 10px 12px; border-radius: 10px; border: none; outline: none; font-size: 14px; color: #000; }
+    .search-box button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 0 14px; cursor: pointer; }
+    .section-title { font-size: 13px; font-weight: 700; margin: 16px 0 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.5px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); }
+    .card:active { transform: scale(0.97); }
+    .card .icon { font-size: 26px; margin-bottom: 8px; }
+    .card .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .card .sub { font-size: 12px; color: var(--hint); }
+    .full { grid-column: span 2; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
+    .full .sub { color: rgba(255,255,255,0.85); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🚘 Авторазбор и Услуги BY</h1>
+    <p>Подбор запчастей по VIN, авторынок, СТО и ИИ-автоэксперт</p>
+    <div class="search-box">
+      <input type="text" id="partInput" placeholder="Какую деталь ищете? (напр. фара Passat B6)" />
+      <button onclick="sendPart()">Найти</button>
+    </div>
+  </div>
+
+  <div class="section-title">Нейросеть и Подбор</div>
+  <div class="grid">
+    <div class="card full" onclick="sendAction('ai_start')">
+      <div class="icon">🤖</div>
+      <div class="title">ИИ-Автоэксперт (ChatGPT + Фото)</div>
+      <div class="sub">Расшифровка ошибок по фото приборки, подбор деталей и консультации 24/7</div>
+    </div>
+    <div class="card" onclick="sendAction('vip_search')">
+      <div class="icon">🔥</div>
+      <div class="title">VIP-подбор</div>
+      <div class="sub">Срочный поиск по разборкам (50 ⭐️)</div>
+    </div>
+    <div class="card" onclick="sendAction('cars_list')">
+      <div class="icon">🚘</div>
+      <div class="title">Авторынок</div>
+      <div class="sub">Купить или выставить авто</div>
+    </div>
+  </div>
+
+  <div class="section-title">Автоуслуги и Сервис</div>
+  <div class="grid">
+    <div class="card" onclick="sendAction('lead_sto')">
+      <div class="icon">🔧</div>
+      <div class="title">Запись на СТО</div>
+      <div class="sub">Ремонт и диагностика</div>
+    </div>
+    <div class="card" onclick="sendAction('lead_buyout')">
+      <div class="icon">💰</div>
+      <div class="title">Выкуп авто</div>
+      <div class="sub">Срочная оценка и выкуп</div>
+    </div>
+    <div class="card" onclick="sendAction('lead_tow')">
+      <div class="icon">🚛</div>
+      <div class="title">Эвакуатор</div>
+      <div class="sub">Подача 24/7</div>
+    </div>
+    <div class="card" onclick="sendAction('post_ad')">
+      <div class="icon">📢</div>
+      <div class="title">Дать рекламу</div>
+      <div class="sub">Рассылка по базе (100 ⭐️)</div>
+    </div>
+  </div>
+
+  <div class="section-title">Автотовары и Путешествия</div>
+  <div class="grid">
+    <div class="card" onclick="openExt('https://21vek.by')">
+      <div class="icon">🛞</div>
+      <div class="title">Шины, масла, АКБ</div>
+      <div class="sub">Каталог 21vek.by</div>
+    </div>
+    <div class="card" onclick="openExt('https://wildberries.by')">
+      <div class="icon">🟣</div>
+      <div class="title">Автотовары WB</div>
+      <div class="sub">Аксессуары и химия</div>
+    </div>
+    <div class="card" onclick="openExt('https://tpk.lv')">
+      <div class="icon">✈️</div>
+      <div class="title">Авиабилеты</div>
+      <div class="sub">Поиск дешёвых рейсов</div>
+    </div>
+    <div class="card" onclick="openExt('https://tpk.lv')">
+      <div class="icon">📶</div>
+      <div class="title">eSIM интернет</div>
+      <div class="sub">Связь за границей</div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    function sendPart() {
+      const val = document.getElementById('partInput').value.trim();
+      if (!val) return;
+      tg.sendData(JSON.stringify({ action: 'search_part', query: val }));
+    }
+
+    function sendAction(act) {
+      tg.sendData(JSON.stringify({ action: act }));
+    }
+
+    function openExt(url) {
+      tg.openLink(url);
+    }
+  </script>
+</body>
+</html>
