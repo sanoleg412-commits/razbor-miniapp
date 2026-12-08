@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Разбор.by — Автозапчасти и Сервисы</title>
-  <!-- 1. ПРАВИЛЬНАЯ ССЫЛКА НА СКРИПТ TELEGRAM -->
+  <!-- ПРАВИЛЬНЫЙ ПУТЬ К БИБЛИОТЕКЕ TELEGRAM -->
   <script src="https://telegram.org"></script>
   <style>
     :root {
@@ -39,7 +39,7 @@
     <p>Подбор запчастей по VIN, авторынок, СТО и ИИ-автоэксперт</p>
     <div class="search-box">
       <input type="text" id="partInput" placeholder="Какую деталь ищете? (напр. фара Passat B6)" />
-      <button onclick="sendPart()">Найти</button>
+      <button type="button" onclick="sendPart()">Найти</button>
     </div>
   </div>
 
@@ -111,30 +111,39 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    // Укажите username вашего бота без символа @
     const BOT_USERNAME = 'Razbor_by_bot';
+
+    function goBot(param) {
+      // ОБРАТИТЕ ВНИМАНИЕ НА СЛЕШ ПОСЛЕ t.me/
+      const url = `https://t.me{BOT_USERNAME}?start=${param}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+        tg.close();
+      } else {
+        window.location.href = url;
+      }
+    }
 
     function sendPart() {
       const val = document.getElementById('partInput').value.trim();
-      if (!val) return;
-
-      // Если открыто через KeyboardButton — сработает sendData
-      if (tg.initDataUnsafe && tg.initDataUnsafe.query_id === undefined && tg.sendData) {
-        try {
-          tg.sendData(JSON.stringify({ action: 'search_part', query: val }));
-        } catch (e) {}
+      if (!val) {
+        alert('Введите название детали в поле поиска');
+        return;
       }
-      // Надёжный переход в бота с передачей параметра (работает из Menu Button!)
-      tg.openTelegramLink(`https://t.me{BOT_USERNAME}?start=search_${encodeURIComponent(val)}`);
+      // Кодируем запрос в безопасный формат (только латиница и цифры)
+      const safeQuery = btoa(unescape(encodeURIComponent(val)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      goBot(`search_${safeQuery}`);
     }
 
     function sendAction(act) {
-      // Отправляем команду в бота через start-параметр, чтобы работало при запуске из меню
-      tg.openTelegramLink(`https://t.me{BOT_USERNAME}?start=${act}`);
+      goBot(act);
     }
 
     function openExt(url) {
