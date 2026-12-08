@@ -4,7 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Разбор.by — Автозапчасти и Сервисы</title>
-  <script src="https://telegram.org"></script>
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = ['https:/', 'telegram.org', 'js', 'telegram-web-app.js'].join('/');
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #121212);
@@ -87,22 +93,22 @@
 
   <div class="section-title">Автотовары и Путешествия</div>
   <div class="grid">
-    <div class="card" data-url="https://21vek.by">
+    <div class="card" data-site="21vek.by">
       <div class="icon">🛞</div>
       <div class="title">Шины, масла, АКБ</div>
       <div class="sub">Каталог 21vek.by</div>
     </div>
-    <div class="card" data-url="https://wildberries.by">
+    <div class="card" data-site="wildberries.by">
       <div class="icon">🟣</div>
       <div class="title">Автотовары WB</div>
       <div class="sub">Аксессуары и химия</div>
     </div>
-    <div class="card" data-url="https://tpk.lv">
+    <div class="card" data-site="tpk.lv">
       <div class="icon">✈️</div>
       <div class="title">Авиабилеты</div>
       <div class="sub">Поиск дешёвых рейсов</div>
     </div>
-    <div class="card" data-url="https://tpk.lv">
+    <div class="card" data-site="tpk.lv">
       <div class="icon">📶</div>
       <div class="title">eSIM интернет</div>
       <div class="sub">Связь за границей</div>
@@ -110,52 +116,59 @@
   </div>
 
   <script>
-    const BOT_USERNAME = 'Razbor_by_bot';
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    var BOT_USERNAME = 'Razbor_by_bot';
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    function getTg() {
+      return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     }
 
+    window.addEventListener('load', function() {
+      var tg = getTg();
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+    });
+
     function openBotParam(param) {
-      const link = ['https:/', 't.me', BOT_USERNAME + '?start=' + param].join('/');
+      var tg = getTg();
+      var webLink = ['https:/', 't.me', BOT_USERNAME + '?start=' + param].join('/');
+      var appLink = 'tg://resolve?domain=' + BOT_USERNAME + '&start=' + param;
+
       if (tg && typeof tg.openTelegramLink === 'function') {
-        tg.openTelegramLink(link);
+        tg.openTelegramLink(webLink);
       } else {
-        window.location.href = link;
+        window.location.href = appLink;
       }
     }
 
     document.querySelectorAll('.card[data-action]').forEach(function(card) {
       card.addEventListener('click', function() {
-        const act = this.getAttribute('data-action');
+        var act = this.getAttribute('data-action');
         openBotParam(act);
       });
     });
 
-    document.querySelectorAll('.card[data-url]').forEach(function(card) {
+    document.querySelectorAll('.card[data-site]').forEach(function(card) {
       card.addEventListener('click', function() {
-        const url = this.getAttribute('data-url');
+        var domain = this.getAttribute('data-site');
+        var fullUrl = ['https:/', domain].join('/');
+        var tg = getTg();
         if (tg && typeof tg.openLink === 'function') {
-          tg.openLink(url);
+          tg.openLink(fullUrl);
         } else {
-          window.open(url, '_blank');
+          window.open(fullUrl, '_blank');
         }
       });
     });
 
     document.getElementById('btnSearch').addEventListener('click', function() {
-      const val = document.getElementById('partInput').value.trim();
+      var val = document.getElementById('partInput').value.trim();
       if (!val) {
-        if (tg && tg.showAlert) {
-          tg.showAlert('Введите название детали в поле поиска');
-        } else {
-          alert('Введите название детали в поле поиска');
-        }
+        alert('Введите название детали в поле поиска');
         return;
       }
-      const safeQuery = btoa(unescape(encodeURIComponent(val)))
+      var safeQuery = btoa(unescape(encodeURIComponent(val)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       openBotParam('search_' + safeQuery);
     });
