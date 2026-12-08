@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Разбор.by — Версия 6.0</title>
-  <script src="https://telegram.org"></script>
+  <title>Разбор.by — Версия 7.0</title>
+  <script>
+    var s = document.createElement('script');
+    s.src = 'https:' + 'telegram.org' + 'telegram-web-app.js';
+    document.head.appendChild(s);
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: #121212; color: #fff; padding: 14px; padding-bottom: 50px; }
+    body { background: #121212; color: #fff; padding: 14px; padding-bottom: 60px; }
     .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     .header h1 { font-size: 20px; margin-bottom: 6px; }
     .header p { font-size: 13px; opacity: 0.85; }
@@ -16,14 +20,34 @@
     .search-box button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 0 16px; font-size: 15px; }
     .section-title { font-size: 13px; font-weight: 700; margin: 18px 0 10px; color: #999; text-transform: uppercase; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card { background: #1e1e1e; border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.1); }
-    .card:active { background: #333; }
+    
+    .card {
+      text-decoration: none;
+      color: inherit;
+      background: #1e1e1e;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .card:active { background: #333; transform: scale(0.98); }
     .card .icon { font-size: 26px; margin-bottom: 8px; }
     .card .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
     .card .sub { font-size: 12px; color: #999; }
     .full { grid-column: span 2; background: linear-gradient(135deg, #7c3aed, #4f46e5); }
     .full .sub { color: rgba(255,255,255,0.85); }
-    #debug { position: fixed; bottom: 0; left: 0; right: 0; background: #16a34a; color: #fff; font-size: 12px; font-weight: bold; text-align: center; padding: 6px; z-index: 9999; }
+
+    /* Всплывающее окно формы внутри приложения */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; padding: 20px; align-items: center; justify-content: center; }
+    .modal-box { background: #1e1e1e; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; border: 1px solid #333; }
+    .modal-box h2 { font-size: 18px; margin-bottom: 12px; }
+    .modal-box input, .modal-box textarea { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff; font-size: 15px; }
+    .btn-send { width: 100%; padding: 14px; background: #22c55e; color: #fff; font-weight: 700; border: none; border-radius: 10px; font-size: 15px; margin-bottom: 8px; }
+    .btn-close { width: 100%; padding: 10px; background: transparent; color: #999; border: none; font-size: 14px; }
+    #ver { position: fixed; bottom: 0; left: 0; right: 0; background: #2563eb; color: #fff; font-size: 11px; text-align: center; padding: 4px; }
   </style>
 </head>
 <body>
@@ -33,23 +57,23 @@
     <p>Подбор запчастей по VIN, авторынок, СТО и ИИ-автоэксперт</p>
     <div class="search-box">
       <input type="text" id="partInput" placeholder="Какую деталь ищете?" />
-      <button type="button" onclick="doSearch()">Найти</button>
+      <button type="button" onclick="openForm('Поиск детали', document.getElementById('partInput').value)">Найти</button>
     </div>
   </div>
 
   <div class="section-title">Нейросеть и Подбор</div>
   <div class="grid">
-    <div class="card full" onclick="runBot('ai_start')">
+    <div class="card full" onclick="openForm('ИИ-Автоэксперт', '')">
       <div class="icon">🤖</div>
       <div class="title">ИИ-Автоэксперт (ChatGPT + Фото)</div>
-      <div class="sub">Расшифровка ошибок по фото приборки, подбор деталей 24/7</div>
+      <div class="sub">Опишите проблему или ошибку — подберём решение</div>
     </div>
-    <div class="card" onclick="runBot('vip_search')">
+    <div class="card" onclick="openForm('VIP-подбор (50 ⭐️)', '')">
       <div class="icon">🔥</div>
       <div class="title">VIP-подбор</div>
-      <div class="sub">Срочный поиск по разборкам (50 ⭐️)</div>
+      <div class="sub">Срочный поиск по разборкам</div>
     </div>
-    <div class="card" onclick="runBot('cars_list')">
+    <div class="card" onclick="openForm('Авторынок', '')">
       <div class="icon">🚘</div>
       <div class="title">Авторынок</div>
       <div class="sub">Купить или выставить авто</div>
@@ -58,96 +82,296 @@
 
   <div class="section-title">Автоуслуги и Сервис</div>
   <div class="grid">
-    <div class="card" onclick="runBot('lead_sto')">
+    <div class="card" onclick="openForm('Запись на СТО', '')">
       <div class="icon">🔧</div>
       <div class="title">Запись на СТО</div>
       <div class="sub">Ремонт и диагностика</div>
     </div>
-    <div class="card" onclick="runBot('lead_buyout')">
+    <div class="card" onclick="openForm('Выкуп авто', '')">
       <div class="icon">💰</div>
       <div class="title">Выкуп авто</div>
       <div class="sub">Срочная оценка и выкуп</div>
     </div>
-    <div class="card" onclick="runBot('lead_tow')">
+    <div class="card" onclick="openForm('Вызов эвакуатора', '')">
       <div class="icon">🚛</div>
       <div class="title">Эвакуатор</div>
       <div class="sub">Подача 24/7</div>
     </div>
-    <div class="card" onclick="runBot('post_ad')">
+    <div class="card" onclick="openForm('Реклама в боте', '')">
       <div class="icon">📢</div>
       <div class="title">Дать рекламу</div>
-      <div class="sub">Рассылка по базе (100 ⭐️)</div>
+      <div class="sub">Рассылка по базе</div>
     </div>
   </div>
 
   <div class="section-title">Автотовары и Путешествия</div>
   <div class="grid">
-    <div class="card" onclick="runSite('www.21vek.by')">
+    <a class="card" href="https://21vek.by" target="_blank">
       <div class="icon">🛞</div>
       <div class="title">Шины, масла, АКБ</div>
       <div class="sub">Каталог 21vek.by</div>
-    </div>
-    <div class="card" onclick="runSite('www.wildberries.by')">
+    </a>
+    <a class="card" href="https://wildberries.by" target="_blank">
       <div class="icon">🟣</div>
       <div class="title">Автотовары WB</div>
       <div class="sub">Аксессуары и химия</div>
-    </div>
-    <div class="card" onclick="runSite('tpk.lv')">
+    </a>
+    <a class="card" href="https://tpk.lv" target="_blank">
       <div class="icon">✈️</div>
       <div class="title">Авиабилеты</div>
       <div class="sub">Поиск дешёвых рейсов</div>
-    </div>
-    <div class="card" onclick="runSite('tpk.lv')">
+    </a>
+    <a class="card" href="https://tpk.lv" target="_blank">
       <div class="icon">📶</div>
       <div class="title">eSIM интернет</div>
       <div class="sub">Связь за границей</div>
+    </a>
+  </div>
+
+  <!-- Окно заявки -->
+  <div class="modal" id="orderModal">
+    <div class="modal-box">
+      <h2 id="modalTitle">Заявка</h2>
+      <input type="text" id="carInfo" placeholder="Марка, модель, год или деталь" />
+      <input type="tel" id="userPhone" placeholder="Ваш телефон (+375...)" />
+      <textarea id="userComment" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+      <button type="button" class="btn-send" onclick="submitOrder()">Отправить заявку</button>
+      <button type="button" class="btn-close" onclick="closeForm()">Отмена</button>
     </div>
   </div>
 
-  <div id="debug">ЗАГРУЖЕНА ВЕРСИЯ 6.0</div>
+  <div id="ver">ВЕРСИЯ 7.0 • ИНТЕРАКТИВНЫЕ ФОРМЫ</div>
 
   <script>
-    var BOT_NAME = 'Razbor_by_bot';
-    var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    var currentService = '';
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      document.getElementById('debug').innerText = 'ВЕРСИЯ 6.0 • TG API ОК';
-    } else {
-      document.getElementById('debug').style.background = '#dc2626';
-      document.getElementById('debug').innerText = 'ВЕРСИЯ 6.0 • БЕЗ TG API';
+    function openForm(title, prefill) {
+      currentService = title;
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('carInfo').value = prefill || '';
+      document.getElementById('orderModal').style.display = 'flex';
     }
 
-    function runBot(cmd) {
-      document.getElementById('debug').innerText = 'НАЖАТО: ' + cmd;
-      var link = 'https:' + 't.me' + BOT_NAME + '?start=' + cmd;
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(link);
-      } else {
-        window.top.location.href = 'tg://resolve?domain=' + BOT_NAME + '&start=' + cmd;
-      }
+    function closeForm() {
+      document.getElementById('orderModal').style.display = 'none';
     }
 
-    function runSite(domain) {
-      document.getElementById('debug').innerText = 'САЙТ: ' + domain;
-      var url = 'https:' + '//' + domain;
-      if (tg && tg.openLink) {
-        tg.openLink(url);
-      } else {
-        window.open(url, '_blank');
-      }
-    }
+    function submitOrder() {
+      var car = document.getElementById('carInfo').value.trim();
+      var phone = document.getElementById('userPhone').value.trim();
+      var comment = document.getElementById('userComment').value.trim();
 
-    function doSearch() {
-      var val = document.getElementById('partInput').value.trim();
-      if (!val) {
-        alert('Введите название детали');
+      if (!car && !phone) {
+        alert('Укажите авто/деталь или номер телефона');
         return;
       }
-      var safe = btoa(unescape(encodeURIComponent(val))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      runBot('search_' + safe);
+
+      var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      var payload = JSON.stringify({
+        service: currentService,
+        car: car,
+        phone: phone,
+        comment: comment
+      });
+
+      if (tg && tg.sendData) {
+        try {
+          tg.sendData(payload);
+        } catch (e) {}
+      }
+
+      alert('✅ Заявка «' + currentService + '» принята! Мы скоро свяжемся с вами.');
+      closeForm();
     }
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Разбор.by — Версия 7.0</title>
+  <script>
+    var s = document.createElement('script');
+    s.src = 'https:' + 'telegram.org' + 'telegram-web-app.js';
+    document.head.appendChild(s);
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #121212; color: #fff; padding: 14px; padding-bottom: 60px; }
+    .header { background: linear-gradient(135deg, #1d4ed8, #0f172a); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .header h1 { font-size: 20px; margin-bottom: 6px; }
+    .header p { font-size: 13px; opacity: 0.85; }
+    .search-box { display: flex; gap: 8px; margin-top: 12px; }
+    .search-box input { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 15px; color: #000; background: #fff; }
+    .search-box button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 0 16px; font-size: 15px; }
+    .section-title { font-size: 13px; font-weight: 700; margin: 18px 0 10px; color: #999; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    
+    .card {
+      text-decoration: none;
+      color: inherit;
+      background: #1e1e1e;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .card:active { background: #333; transform: scale(0.98); }
+    .card .icon { font-size: 26px; margin-bottom: 8px; }
+    .card .title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .card .sub { font-size: 12px; color: #999; }
+    .full { grid-column: span 2; background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .full .sub { color: rgba(255,255,255,0.85); }
+
+    /* Всплывающее окно формы внутри приложения */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; padding: 20px; align-items: center; justify-content: center; }
+    .modal-box { background: #1e1e1e; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; border: 1px solid #333; }
+    .modal-box h2 { font-size: 18px; margin-bottom: 12px; }
+    .modal-box input, .modal-box textarea { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff; font-size: 15px; }
+    .btn-send { width: 100%; padding: 14px; background: #22c55e; color: #fff; font-weight: 700; border: none; border-radius: 10px; font-size: 15px; margin-bottom: 8px; }
+    .btn-close { width: 100%; padding: 10px; background: transparent; color: #999; border: none; font-size: 14px; }
+    #ver { position: fixed; bottom: 0; left: 0; right: 0; background: #2563eb; color: #fff; font-size: 11px; text-align: center; padding: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🚘 Авторазбор и Услуги BY</h1>
+    <p>Подбор запчастей по VIN, авторынок, СТО и ИИ-автоэксперт</p>
+    <div class="search-box">
+      <input type="text" id="partInput" placeholder="Какую деталь ищете?" />
+      <button type="button" onclick="openForm('Поиск детали', document.getElementById('partInput').value)">Найти</button>
+    </div>
+  </div>
+
+  <div class="section-title">Нейросеть и Подбор</div>
+  <div class="grid">
+    <div class="card full" onclick="openForm('ИИ-Автоэксперт', '')">
+      <div class="icon">🤖</div>
+      <div class="title">ИИ-Автоэксперт (ChatGPT + Фото)</div>
+      <div class="sub">Опишите проблему или ошибку — подберём решение</div>
+    </div>
+    <div class="card" onclick="openForm('VIP-подбор (50 ⭐️)', '')">
+      <div class="icon">🔥</div>
+      <div class="title">VIP-подбор</div>
+      <div class="sub">Срочный поиск по разборкам</div>
+    </div>
+    <div class="card" onclick="openForm('Авторынок', '')">
+      <div class="icon">🚘</div>
+      <div class="title">Авторынок</div>
+      <div class="sub">Купить или выставить авто</div>
+    </div>
+  </div>
+
+  <div class="section-title">Автоуслуги и Сервис</div>
+  <div class="grid">
+    <div class="card" onclick="openForm('Запись на СТО', '')">
+      <div class="icon">🔧</div>
+      <div class="title">Запись на СТО</div>
+      <div class="sub">Ремонт и диагностика</div>
+    </div>
+    <div class="card" onclick="openForm('Выкуп авто', '')">
+      <div class="icon">💰</div>
+      <div class="title">Выкуп авто</div>
+      <div class="sub">Срочная оценка и выкуп</div>
+    </div>
+    <div class="card" onclick="openForm('Вызов эвакуатора', '')">
+      <div class="icon">🚛</div>
+      <div class="title">Эвакуатор</div>
+      <div class="sub">Подача 24/7</div>
+    </div>
+    <div class="card" onclick="openForm('Реклама в боте', '')">
+      <div class="icon">📢</div>
+      <div class="title">Дать рекламу</div>
+      <div class="sub">Рассылка по базе</div>
+    </div>
+  </div>
+
+  <div class="section-title">Автотовары и Путешествия</div>
+  <div class="grid">
+    <a class="card" href="https://21vek.by" target="_blank">
+      <div class="icon">🛞</div>
+      <div class="title">Шины, масла, АКБ</div>
+      <div class="sub">Каталог 21vek.by</div>
+    </a>
+    <a class="card" href="https://wildberries.by" target="_blank">
+      <div class="icon">🟣</div>
+      <div class="title">Автотовары WB</div>
+      <div class="sub">Аксессуары и химия</div>
+    </a>
+    <a class="card" href="https://tpk.lv" target="_blank">
+      <div class="icon">✈️</div>
+      <div class="title">Авиабилеты</div>
+      <div class="sub">Поиск дешёвых рейсов</div>
+    </a>
+    <a class="card" href="https://tpk.lv" target="_blank">
+      <div class="icon">📶</div>
+      <div class="title">eSIM интернет</div>
+      <div class="sub">Связь за границей</div>
+    </a>
+  </div>
+
+  <!-- Окно заявки -->
+  <div class="modal" id="orderModal">
+    <div class="modal-box">
+      <h2 id="modalTitle">Заявка</h2>
+      <input type="text" id="carInfo" placeholder="Марка, модель, год или деталь" />
+      <input type="tel" id="userPhone" placeholder="Ваш телефон (+375...)" />
+      <textarea id="userComment" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+      <button type="button" class="btn-send" onclick="submitOrder()">Отправить заявку</button>
+      <button type="button" class="btn-close" onclick="closeForm()">Отмена</button>
+    </div>
+  </div>
+
+  <div id="ver">ВЕРСИЯ 7.0 • ИНТЕРАКТИВНЫЕ ФОРМЫ</div>
+
+  <script>
+    var currentService = '';
+
+    function openForm(title, prefill) {
+      currentService = title;
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('carInfo').value = prefill || '';
+      document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function closeForm() {
+      document.getElementById('orderModal').style.display = 'none';
+    }
+
+    function submitOrder() {
+      var car = document.getElementById('carInfo').value.trim();
+      var phone = document.getElementById('userPhone').value.trim();
+      var comment = document.getElementById('userComment').value.trim();
+
+      if (!car && !phone) {
+        alert('Укажите авто/деталь или номер телефона');
+        return;
+      }
+
+      var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      var payload = JSON.stringify({
+        service: currentService,
+        car: car,
+        phone: phone,
+        comment: comment
+      });
+
+      if (tg && tg.sendData) {
+        try {
+          tg.sendData(payload);
+        } catch (e) {}
+      }
+
+      alert('✅ Заявка «' + currentService + '» принята! Мы скоро свяжемся с вами.');
+      closeForm();
+    }
+  </script>
+</body>
+</html>
+ 
